@@ -1,0 +1,109 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --device "MSPM0G350X" --part "Default" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @v2CliArgs --device "MSPM0G3507" --package "LQFP-64(PM)" --product "mspm0_sdk@2.10.00.04"
+ * @versions {"tool":"1.26.2+4477"}
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const Board         = scripting.addModule("/ti/driverlib/Board");
+const DMA           = scripting.addModule("/ti/driverlib/DMA");
+const GPIO          = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const GPIO1         = GPIO.addInstance();
+const SPI           = scripting.addModule("/ti/driverlib/SPI", {}, false);
+const SPI1          = SPI.addInstance();
+const SYSCTL        = scripting.addModule("/ti/driverlib/SYSCTL");
+const UART          = scripting.addModule("/ti/driverlib/UART", {}, false);
+const UART1         = UART.addInstance();
+const ProjectConfig = scripting.addModule("/ti/project_config/ProjectConfig");
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+const divider5       = system.clockTree["PLL_CLK1_DIV"];
+divider5.divideValue = 4;
+
+const divider9       = system.clockTree["UDIV"];
+divider9.divideValue = 2;
+
+const multiplier2         = system.clockTree["PLL_QDIV"];
+multiplier2.multiplyValue = 5;
+
+const mux2       = system.clockTree["CANCLKMUX"];
+mux2.inputSelect = "CANCLKMUX_PLLCLK1_OUT";
+
+const mux8       = system.clockTree["HSCLKMUX"];
+mux8.inputSelect = "HSCLKMUX_SYSPLL0";
+
+
+DMA.pubChanID = 1;
+
+GPIO1.$name                         = "GPIO_GRP_0";
+GPIO1.port                          = "PORTA";
+GPIO1.associatedPins[0].$name       = "PIN_0";
+GPIO1.associatedPins[0].assignedPin = "13";
+GPIO1.associatedPins[0].pin.$assign = "PA13";
+
+SPI1.$name                          = "SPI_0";
+SPI1.frameFormat                    = "MOTO3";
+SPI1.direction                      = "PICO";
+SPI1.enablePacking                  = true;
+SPI1.targetBitRate                  = 6400000;
+SPI1.enabledDMAEvent2Triggers       = "DL_SPI_DMA_INTERRUPT_TX";
+SPI1.sclkPinConfig.$name            = "ti_driverlib_gpio_GPIOPinGeneric6";
+SPI1.sclkPinConfig.enableConfig     = true;
+SPI1.mosiPinConfig.$name            = "ti_driverlib_gpio_GPIOPinGeneric7";
+SPI1.mosiPinConfig.enableConfig     = true;
+SPI1.mosiPinConfig.driveStrength    = "HIGH";
+SPI1.mosiPinConfig.internalResistor = "PULL_UP";
+SPI1.peripheral.$assign             = "SPI0";
+SPI1.peripheral.sclkPin.$assign     = "PA12";
+SPI1.peripheral.mosiPin.$assign     = "PA14";
+SPI1.DMA_CHANNEL_EVENT2.$name       = "DMA_CH0";
+
+SYSCTL.enableEXCLK     = true;
+SYSCTL.EXCLKSource     = "SYSPLLOUT1";
+SYSCTL.MFCLKEn         = true;
+SYSCTL.CANCLKSource    = "SYSPLLCLK1";
+SYSCTL.clockTreeEn     = true;
+SYSCTL.enableFCC       = true;
+SYSCTL.fccTrigSrc      = "LFCLK";
+SYSCTL.enableSYSOSCFCL = true;
+SYSCTL.clockInterrupts = ["HSCLK_GOOD"];
+SYSCTL.waitState       = "1";
+SYSCTL.fccClkSrc       = "SYSOSC";
+SYSCTL.SYSPLL_CLK2XDiv = 7;
+SYSCTL.SYSPLLSource    = "HFCLK";
+SYSCTL.HFCLK_Freq      = 32000000;
+SYSCTL.SYSPLL_CLK1En   = true;
+SYSCTL.SYSPLL_CLK1Div  = 1;
+SYSCTL.SYSPLL_CLK0Div  = 1;
+SYSCTL.SYSPLL_Pdiv     = 1;
+SYSCTL.SYSPLL_CLK0En   = true;
+SYSCTL.SYSPLL_CLK2XEn  = true;
+
+UART1.$name                    = "UART_0";
+UART1.targetBaudRate           = 115200;
+UART1.enabledInterrupts        = ["DMA_DONE_TX","EOT_DONE","TX"];
+UART1.peripheral.rxPin.$assign = "PA11";
+UART1.peripheral.txPin.$assign = "PA10";
+UART1.txPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric0";
+UART1.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric1";
+
+ProjectConfig.genLibIQ      = true;
+ProjectConfig.genLibGC      = true;
+ProjectConfig.genLibDrivers = true;
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+Board.peripheral.$suggestSolution                   = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution          = "PA20";
+Board.peripheral.swdioPin.$suggestSolution          = "PA19";
+SPI1.DMA_CHANNEL_EVENT2.peripheral.$suggestSolution = "DMA_CH0";
+UART1.peripheral.$suggestSolution                   = "UART0";

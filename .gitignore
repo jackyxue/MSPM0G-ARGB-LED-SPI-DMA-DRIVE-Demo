@@ -1,0 +1,9 @@
+# 忽略 CCS 編譯產生的 21MB 肥大檔案
+Debug/
+Release/
+*.out
+*.map
+*.obj
+*.d
+.launches/
+.settings/
